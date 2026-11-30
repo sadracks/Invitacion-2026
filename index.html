@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Boda — Marisol y Jonathan</title>
+
+    <!-- Ícono de invitación en la barra / pestaña del navegador -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='14' width='52' height='36' rx='5' fill='%23fdfbf7' stroke='%232C3E50' stroke-width='3'/%3E%3Cpath d='M8 17l24 18 24-18' fill='none' stroke='%23DDA7A5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%23FFD700' stroke='%232C3E50' stroke-width='2'/%3E%3C/svg%3E">
+
+    <!-- Vista previa al compartir enlace en WhatsApp (Open Graph) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Nuestra Boda — Marisol y Jonathan">
+    <meta property="og:description" content="Domingo, 13 de Diciembre de 2026 • 9:00 AM • Iglesia Nueva Jerusalén, Cantón Chorro Arriba.">
+    <meta property="og:image" content="https://TU-DOMINIO.com/invi.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://TU-DOMINIO.com/">
+
+    <!-- Fuentes súper elegantes: Cormorant Garamond y Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="tema-claro" id="cuerpo-principal">
+
+    <!-- Cortina de Animación para el Cambio de Tema (Sol / Luna) -->
+    <div id="cortina-transicion">
+        <div id="icono-transicion">☀️</div>
+    </div>
+
+    <!-- Pantalla de Carga (Anillos Dorados) -->
+    <div id="preloader">
+        <svg class="anillos-svg" width="120" height="80" viewBox="0 0 120 80" fill="none" stroke-width="4" stroke-linecap="round">
+            <circle cx="45" cy="40" r="25" class="anillo-trazo" />
+            <circle cx="75" cy="40" r="25" class="anillo-trazo" style="animation-delay: 0.3s;" />
+        </svg>
+        <p class="cargando-texto">Preparando todo...</p>
+    </div>
+
+    <!-- Barra Superior -->
+    <nav id="top-bar">
+        <div class="indicador activo" data-seccion="0">Nuestra Boda</div>
+        <div class="indicador" data-seccion="1">Nuestra Historia</div>
+        <div class="indicador" data-seccion="2">El Contador</div>
+        <div class="indicador" data-seccion="3">El Lugar</div>
+        <div class="indicador" data-seccion="4">Te Esperamos</div>
+    </nav>
+
+    <!-- Contenedores para animaciones -->
+    <div id="luceros-container"></div>
+    <div id="mariposas-container"></div>
+    <div id="fuegos-artificiales-container"></div>
+
+    <!-- TODO EL CONTENIDO -->
+    <main id="contenido-principal" class="oculto">
+        
+        <!-- PANTALLA 1: NUESTRA BODA -->
+        <section id="pantalla-1" class="pantalla-seccion" data-color-dia="#87CEEB" data-color-noche="#1a2530">
+            <div class="contenido-centro">
+                
+                <!-- Imagen del Sobre con Open Fade -->
+                <div class="contenedor-sobre open-fade">
+                    <img src="invi.png" alt="Sobre de Invitación" class="imagen-sobre">
+                </div>
+                
+                <!-- Título con efecto de digitación -->
+                <h1 class="titulo-boda efecto-digitacion" data-texto="Nuestra Boda"></h1>
+                <div class="linea-divisoria open-fade" style="animation-delay: 1.2s;"></div>
+                
+                <!-- Fecha de la boda -->
+                <p class="fecha-boda efecto-digitacion" data-texto="Domingo, 13 de Diciembre de 2026 • 9:00 AM" style="animation-delay: 1.5s;"></p>
+                
+                <h2 class="nombres-novios efecto-digitacion" data-texto="Marisol y Jonathan" style="animation-delay: 2.5s;"></h2>
+            </div>
+        </section>
+
+        <!-- PANTALLA 2: NUESTRA HISTORIA (Carrusel 3D) -->
+        <section id="pantalla-2" class="pantalla-seccion" data-color-dia="#DDA7A5" data-color-noche="#332226">
+            <div class="contenido-centro">
+                <h2 class="titulo-seccion">Nuestra Historia</h2>
+                
+                <!-- Escenario 3D del Carrusel Giratorio -->
+                <div class="escenario-carrusel-3d">
+                    <div class="carrusel-giratorio" id="carrusel-3d">
+                        
+                        <!-- Elemento 1: Caminando entre flores -->
+                        <div class="tarjeta-3d" data-descripcion="Caminando juntos entre las flores" style="--i: 0;">
+                            <div class="placeholder-multimedia" style="background-image: url('img/img1.jpg'); background-size: cover; background-position: center;"></div>
+                        </div>
+
+                        <!-- Elemento 2: La propuesta -->
+                        <div class="tarjeta-3d" data-descripcion="El momento de la propuesta" style="--i: 1;">
+                            <div class="placeholder-multimedia" style="background-image: url('img/img2.jpg'); background-size: cover; background-position: center;"></div>
+                        </div>
+
+                        <!-- Elemento 3: El sí y el beso -->
+                        <div class="tarjeta-3d" data-descripcion="Cuando dijimos que sí" style="--i: 2;">
+                            <div class="placeholder-multimedia" style="background-image: url('img/img3.jpg'); background-size: cover; background-position: center;"></div>
+                        </div>
+
+                        <!-- Elemento 4: Mini clip -->
+                        <div class="tarjeta-3d" data-descripcion="Un pequeño vistazo a nuestra historia" style="--i: 3;">
+                            <div class="placeholder-multimedia video-placeholder">
+                                <video src="img/vid1.mp4" muted loop playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <p class="carrusel-leyenda">Toca cualquier tarjeta para ampliarla</p>
+            </div>
+        </section>
+
+        <!-- PANTALLA 3: EL CONTADOR -->
+        <section id="pantalla-3" class="pantalla-seccion" data-color-dia="#B5E2FA" data-color-noche="#1c303f">
+            <div class="contenido-centro seccion-animada">
+                <h2 class="titulo-seccion">Faltan</h2>
+                <p class="subtitulo-contador">Para el gran día • 13 de Diciembre de 2026 • 9:00 AM</p>
+                
+                <!-- Reloj Moderno con Cajas Elegantes -->
+                <div class="reloj-contenedor">
+                    <div class="caja-tiempo">
+                        <span id="dias" class="numero-reloj">00</span>
+                        <span class="etiqueta-tiempo">Días</span>
+                    </div>
+                    <div class="separador-reloj">:</div>
+                    <div class="caja-tiempo">
+                        <span id="horas" class="numero-reloj">00</span>
+                        <span class="etiqueta-tiempo">Horas</span>
+                    </div>
+                    <div class="separador-reloj">:</div>
+                    <div class="caja-tiempo">
+                        <span id="minutos" class="numero-reloj">00</span>
+                        <span class="etiqueta-tiempo">Minutos</span>
+                    </div>
+                    <div class="separador-reloj">:</div>
+                    <div class="caja-tiempo">
+                        <span id="segundos" class="numero-reloj">00</span>
+                        <span class="etiqueta-tiempo">Segundos</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor dinámico para la explosión de corazones -->
+                <div id="explosion-corazones-container"></div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 4: EL LUGAR -->
+        <section id="pantalla-4" class="pantalla-seccion" data-color-dia="#CBE8BA" data-color-noche="#243020">
+            <div class="contenido-centro seccion-animada">
+                <h2 class="titulo-seccion">El Lugar</h2>
+                <p class="nombre-lugar">Iglesia Nueva Jerusalén</p>
+                <p class="detalles-lugar">Cantón Chorro Arriba • Domingo, 13 de Diciembre de 2026 • 9:00 AM</p>
+                
+                <!-- Contenedor del Mapa Real -->
+                <div class="contenedor-mapa">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d8084.793332593625!2d-89.63537146926792!3d13.762584329601953!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f62c726147eca15%3A0x8937bf4fd378d026!2sAsambleas%20de%20Dios%20Nueva%20Jerusal%C3%A9n%20Chorro%20Arriba!5e1!3m2!1sen!2sus!4v1795608297133!5m2!1sen!2sus" 
+                        width="100%" 
+                        height="100%" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="strict-origin-when-cross-origin">
+                    </iframe>
+                </div>
+
+                <a href="https://maps.app.goo.gl/z3ZPbABVjhkRZR5y9" target="_blank" rel="noopener noreferrer" class="boton-mapa">
+                    Abrir ubicación en Google Maps
+                </a>
+            </div>
+        </section>
+
+        <!-- PANTALLA 5: TE ESPERAMOS -->
+        <section id="pantalla-5" class="pantalla-seccion" data-color-dia="#E8C39E" data-color-noche="#38291f">
+            <div class="contenido-centro seccion-animada">
+                <h2 class="titulo-seccion">Gracias por ser parte de este sueño</h2>
+                <p class="texto-agradecimiento efecto-digitacion" data-texto="Su presencia es el mejor regalo para comenzar nuestra historia juntos. ¡Los esperamos con el corazón abierto!"></p>
+                <h3 class="frase-te-esperamos efecto-digitacion" data-texto="Te Esperamos" style="animation-delay: 2.2s;"></h3>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTÓN DE PRUEBA TEMA -->
+    <button id="btn-modo-prueba" title="Cambiar Tema (Día/Noche)">☀️</button>
+
+    <!-- VENTANA LIGHTBOX FLOTANTE -->
+    <div id="lightbox" class="lightbox-oculto">
+        <div class="lightbox-contenido">
+            <span id="lightbox-cerrar">&times;</span>
+            <div id="lightbox-visor"></div>
+            <p id="lightbox-descripcion"></p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
