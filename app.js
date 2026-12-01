@@ -3,46 +3,175 @@ document.addEventListener("DOMContentLoaded", () => {
     const topBar = document.getElementById('top-bar');
     const secciones = document.querySelectorAll('.pantalla-seccion');
     const indicadores = document.querySelectorAll('.indicador');
+    const btnModoPrueba = document.getElementById('btn-modo-prueba');
+    const iconoTransicion = document.getElementById('icono-transicion');
+    const preloader = document.getElementById('preloader');
+    const contenidoPrincipal = document.getElementById('contenido-principal');
 
-    // ================= DETECCIÓN DE HORA Y TEMA (CLARO / OSCURO) =================
-    function configurarTemaAutomatico() {
-        const ahora = new Date();
-        const totalMinutos = ahora.getHours() * 60 + ahora.getMinutes();
+    let preloaderLiberado = false;
 
-        // De 6:00 PM (1080 min) a 6:00 AM (360 min) es tema oscuro
-        const esNoche = totalMinutos >= 1080 || totalMinutos <= 360;
+    function liberarPreloader() {
+        if (preloaderLiberado) return;
+        preloaderLiberado = true;
 
-        const cortina = document.getElementById('cortina-transicion');
-        const iconoTransicion = document.getElementById('icono-transicion');
-        const btnModoPrueba = document.getElementById('btn-modo-prueba');
-
-        cortina.style.display = 'flex';
-        cortina.classList.remove('subir', 'bajar');
-
-        if (esNoche) {
-            cuerpo.classList.remove('tema-claro');
-            cuerpo.classList.add('tema-oscuro');
-            iconoTransicion.textContent = '🌙';
-            cortina.classList.add('subir');
-            if (btnModoPrueba) btnModoPrueba.textContent = '🌙';
-        } else {
-            cuerpo.classList.remove('tema-oscuro');
-            cuerpo.classList.add('tema-claro');
-            iconoTransicion.textContent = '☀️';
-            cortina.classList.add('bajar');
-            if (btnModoPrueba) btnModoPrueba.textContent = '☀️';
+        if (contenidoPrincipal) {
+            contenidoPrincipal.classList.remove('oculto');
         }
 
-        setTimeout(() => {
-            cortina.style.display = 'none';
-            actualizarColorBarraSeccionActual();
-        }, 1200);
+        if (preloader) {
+            preloader.style.opacity = '0';
+            setTimeout(() => {
+                preloader.classList.add('oculto');
+                preloader.style.display = 'none';
+            }, 600);
+        }
+
+        try { iniciarLuceros(); } catch (e) { console.error(e); }
+        try { iniciarMariposas(); } catch (e) { console.error(e); }
+        try { iniciarDigitacionInicial(); } catch (e) { console.error(e); }
+        try { iniciarCarrusel3D(); } catch (e) { console.error(e); }
+        try { iniciarContadorRegresivo(); } catch (e) { console.error(e); }
+        try { actualizarFondoConScroll(); } catch (e) { console.error(e); }
+    }
+
+    const svgSol = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2.5" x2="12" y2="5.2"></line>
+            <line x1="12" y1="18.8" x2="12" y2="21.5"></line>
+            <line x1="2.5" y1="12" x2="5.2" y2="12"></line>
+            <line x1="18.8" y1="12" x2="21.5" y2="12"></line>
+            <line x1="5.28" y1="5.28" x2="7.2" y2="7.2"></line>
+            <line x1="16.8" y1="16.8" x2="18.72" y2="18.72"></line>
+            <line x1="18.72" y1="5.28" x2="16.8" y2="7.2"></line>
+            <line x1="7.2" y1="16.8" x2="5.28" y2="18.72"></line>
+        </svg>
+    `;
+
+    const svgLuna = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.4 8.4 0 1 0 11 11z"></path>
+        </svg>
+    `;
+
+    function sincronizarIconosTema(esNoche) {
+        if (btnModoPrueba) {
+            btnModoPrueba.innerHTML = esNoche ? svgLuna : svgSol;
+        }
+        if (iconoTransicion) {
+            iconoTransicion.innerHTML = esNoche ? svgLuna : svgSol;
+        }
+    }
+
+    // ================= FONDO SVG INTERACTIVO CON SCROLL =================
+    const hiloDestino = document.getElementById('svg-hilo-destino');
+    const svgAstro = document.getElementById('svg-astro');
+    const svgAstroNucleo = document.getElementById('svg-astro-nucleo');
+    const svgNubeIzq = document.getElementById('svg-nube-izq');
+    const svgNubeDer = document.getElementById('svg-nube-der');
+    const svgColinas = document.getElementById('svg-colinas');
+    const svgBrote1 = document.getElementById('svg-brote-1');
+    const svgBrote2 = document.getElementById('svg-brote-2');
+    const svgDestellos = document.getElementById('svg-destellos');
+    const svgEstrellasNoche = document.getElementById('svg-estrellas-noche');
+
+    const stopCielo1 = document.getElementById('stop-cielo-1');
+    const stopCielo2 = document.getElementById('stop-cielo-2');
+    const stopCielo3 = document.getElementById('stop-cielo-3');
+    const stopColina1 = document.getElementById('stop-colina-1');
+    const stopColina2 = document.getElementById('stop-colina-2');
+    const svgColinaFrente = document.getElementById('svg-colina-frente');
+
+    let longitudHilo = 0;
+    if (hiloDestino && typeof hiloDestino.getTotalLength === 'function') {
+        try {
+            longitudHilo = hiloDestino.getTotalLength();
+            hiloDestino.style.strokeDasharray = longitudHilo;
+            hiloDestino.style.strokeDashoffset = longitudHilo;
+        } catch (e) {
+            longitudHilo = 0;
+        }
+    }
+
+    function actualizarPaletaSvgTema() {
+        if (!stopCielo1 || !cuerpo) return;
+        const esOscuro = cuerpo.classList.contains('tema-oscuro');
+
+        if (esOscuro) {
+            stopCielo1.setAttribute('stop-color', '#141e2b');
+            if (stopCielo2) stopCielo2.setAttribute('stop-color', '#1a2433');
+            if (stopCielo3) stopCielo3.setAttribute('stop-color', '#261e24');
+            if (stopColina1) stopColina1.setAttribute('stop-color', '#1f3329');
+            if (stopColina2) stopColina2.setAttribute('stop-color', '#16241d');
+            if (svgColinaFrente) svgColinaFrente.setAttribute('fill', '#2b211b');
+            if (svgAstroNucleo) svgAstroNucleo.setAttribute('fill', '#f4f1de');
+            if (svgNubeIzq) svgNubeIzq.setAttribute('opacity', '0.12');
+            if (svgNubeDer) svgNubeDer.setAttribute('opacity', '0.10');
+            if (svgEstrellasNoche) svgEstrellasNoche.setAttribute('opacity', '0.85');
+        } else {
+            stopCielo1.setAttribute('stop-color', '#e3f4fc');
+            if (stopCielo2) stopCielo2.setAttribute('stop-color', '#fdfbf7');
+            if (stopCielo3) stopCielo3.setAttribute('stop-color', '#f7ebe1');
+            if (stopColina1) stopColina1.setAttribute('stop-color', '#dcecd5');
+            if (stopColina2) stopColina2.setAttribute('stop-color', '#c3dec0');
+            if (svgColinaFrente) svgColinaFrente.setAttribute('fill', '#e8d5c4');
+            if (svgAstroNucleo) svgAstroNucleo.setAttribute('fill', '#FFE680');
+            if (svgNubeIzq) svgNubeIzq.setAttribute('opacity', '0.55');
+            if (svgNubeDer) svgNubeDer.setAttribute('opacity', '0.48');
+            if (svgEstrellasNoche) svgEstrellasNoche.setAttribute('opacity', '0');
+        }
+    }
+
+    function actualizarFondoConScroll() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progreso = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+        if (hiloDestino && longitudHilo > 0) {
+            hiloDestino.style.strokeDashoffset = longitudHilo * (1 - progreso);
+        }
+
+        if (svgAstro) {
+            const astroX = 1160 - progreso * 240;
+            const astroY = 145 + Math.sin(progreso * Math.PI) * -22 + progreso * 105;
+            const escalaAstro = 0.78 + progreso * 0.1;
+            svgAstro.setAttribute('transform', `translate(${astroX}, ${astroY}) scale(${escalaAstro})`);
+        }
+
+        if (svgNubeIzq) {
+            svgNubeIzq.setAttribute('transform', `translate(${-progreso * 75}, ${progreso * 20})`);
+        }
+        if (svgNubeDer) {
+            svgNubeDer.setAttribute('transform', `translate(${progreso * 75}, ${progreso * 16})`);
+        }
+
+        if (svgColinas) {
+            const colinaY = 185 - progreso * 75;
+            svgColinas.setAttribute('transform', `translate(0, ${colinaY})`);
+        }
+
+        if (svgBrote1) {
+            const escala1 = Math.min(0.9, Math.max(0, ((progreso - 0.15) / 0.2) * 0.9));
+            svgBrote1.setAttribute('transform', `translate(565, 235) scale(${escala1})`);
+            svgBrote1.setAttribute('opacity', escala1 * 0.85);
+        }
+        if (svgBrote2) {
+            const escala2 = Math.min(0.9, Math.max(0, ((progreso - 0.45) / 0.2) * 0.9));
+            svgBrote2.setAttribute('transform', `translate(875, 515) scale(${escala2})`);
+            svgBrote2.setAttribute('opacity', escala2 * 0.85);
+        }
+
+        if (svgDestellos && cuerpo) {
+            const esOscuro = cuerpo.classList.contains('tema-oscuro');
+            const baseOpacidad = esOscuro ? 0.35 : 0.12;
+            svgDestellos.setAttribute('opacity', Math.min(0.75, baseOpacidad + progreso * 0.25));
+        }
     }
 
     function obtenerSeccionActual() {
         let mejorSeccion = secciones[0];
         let mayorVisibilidad = -1;
-        const altoVentana = window.innerHeight;
+        const altoVentana = window.innerHeight || 800;
 
         secciones.forEach(sec => {
             const rect = sec.getBoundingClientRect();
@@ -61,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function actualizarColorBarraSeccionActual() {
         const seccionActual = obtenerSeccionActual();
-        if (!seccionActual || !topBar) return;
+        if (!seccionActual || !topBar || !cuerpo) return;
 
         const esOscuro = cuerpo.classList.contains('tema-oscuro');
         const colorDinamico = seccionActual.getAttribute(esOscuro ? 'data-color-noche' : 'data-color-dia');
@@ -70,38 +199,76 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    configurarTemaAutomatico();
+    // ================= DETECCIÓN DE HORA Y TEMA (CLARO / OSCURO) =================
+    function configurarTemaAutomatico() {
+        const ahora = new Date();
+        const totalMinutos = ahora.getHours() * 60 + ahora.getMinutes();
+        const esNoche = totalMinutos >= 1080 || totalMinutos <= 360;
 
-    // ================= BOTÓN DE PRUEBA (CAMBIO DE TEMA MANUAL) =================
-    const btnModoPrueba = document.getElementById('btn-modo-prueba');
-    if (btnModoPrueba) {
-        btnModoPrueba.addEventListener('click', () => {
-            const cortina = document.getElementById('cortina-transicion');
-            const iconoTransicion = document.getElementById('icono-transicion');
+        const cortina = document.getElementById('cortina-transicion');
+        sincronizarIconosTema(esNoche);
 
-            const esOscuroActual = cuerpo.classList.contains('tema-oscuro');
+        if (esNoche) {
+            cuerpo.classList.remove('tema-claro');
+            cuerpo.classList.add('tema-oscuro');
+        } else {
+            cuerpo.classList.remove('tema-oscuro');
+            cuerpo.classList.add('tema-claro');
+        }
 
+        actualizarPaletaSvgTema();
+        actualizarFondoConScroll();
+        actualizarColorBarraSeccionActual();
+
+        if (cortina) {
             cortina.style.display = 'flex';
             cortina.classList.remove('subir', 'bajar');
-
-            if (esOscuroActual) {
-                iconoTransicion.textContent = '☀️';
-                cortina.classList.add('bajar');
-                cuerpo.classList.remove('tema-oscuro');
-                cuerpo.classList.add('tema-claro');
-                btnModoPrueba.textContent = '☀️';
-            } else {
-                iconoTransicion.textContent = '🌙';
-                cortina.classList.add('subir');
-                cuerpo.classList.remove('tema-claro');
-                cuerpo.classList.add('tema-oscuro');
-                btnModoPrueba.textContent = '🌙';
-            }
+            cortina.classList.add(esNoche ? 'subir' : 'bajar');
 
             setTimeout(() => {
                 cortina.style.display = 'none';
                 actualizarColorBarraSeccionActual();
             }, 1200);
+        }
+    }
+
+    try {
+        configurarTemaAutomatico();
+    } catch (e) {
+        console.error(e);
+    }
+
+    // ================= BOTÓN DE PRUEBA (CAMBIO DE TEMA MANUAL) =================
+    if (btnModoPrueba) {
+        btnModoPrueba.addEventListener('click', () => {
+            const cortina = document.getElementById('cortina-transicion');
+            const esOscuroActual = cuerpo.classList.contains('tema-oscuro');
+            const siguienteEsNoche = !esOscuroActual;
+
+            sincronizarIconosTema(siguienteEsNoche);
+
+            if (siguienteEsNoche) {
+                cuerpo.classList.remove('tema-claro');
+                cuerpo.classList.add('tema-oscuro');
+            } else {
+                cuerpo.classList.remove('tema-oscuro');
+                cuerpo.classList.add('tema-claro');
+            }
+
+            actualizarPaletaSvgTema();
+            actualizarFondoConScroll();
+            actualizarColorBarraSeccionActual();
+
+            if (cortina) {
+                cortina.style.display = 'flex';
+                cortina.classList.remove('subir', 'bajar');
+                cortina.classList.add(siguienteEsNoche ? 'subir' : 'bajar');
+
+                setTimeout(() => {
+                    cortina.style.display = 'none';
+                    actualizarColorBarraSeccionActual();
+                }, 1200);
+            }
         });
     }
 
@@ -110,51 +277,91 @@ document.addEventListener("DOMContentLoaded", () => {
         ind.addEventListener('click', () => {
             const destino = secciones[idx];
             if (destino) {
+                if (topBar) topBar.classList.remove('barra-delgada');
                 destino.scrollIntoView({ behavior: 'smooth' });
             }
         });
     });
 
-    // ================= PRELOADER =================
-    setTimeout(() => {
-        const preloader = document.getElementById('preloader');
-        const contenido = document.getElementById('contenido-principal');
+    // ================= ADELGAZAMIENTO DE BARRA POR SECCIÓN =================
+    let ultimaSeccionId = secciones[0] ? secciones[0].id : '';
+    let ultimoScrollY = window.scrollY || 0;
 
-        preloader.style.opacity = '0';
-        setTimeout(() => {
-            preloader.classList.add('oculto');
-            contenido.classList.remove('oculto');
-            iniciarLuceros();
-            iniciarMariposas();
-            iniciarDigitacionInicial();
-            iniciarCarrusel3D();
-            iniciarContadorRegresivo();
-        }, 800);
-    }, 2500);
+    function actualizarGrosorBarraPorSeccion() {
+        if (!topBar) return;
+        const seccionActual = obtenerSeccionActual();
+        if (!seccionActual) return;
+
+        if (seccionActual.id !== ultimaSeccionId) {
+            ultimaSeccionId = seccionActual.id;
+            topBar.classList.remove('barra-delgada');
+            ultimoScrollY = window.scrollY || 0;
+            return;
+        }
+
+        const rect = seccionActual.getBoundingClientRect();
+        const scrollActual = window.scrollY || 0;
+        const estaCercaDelInicioDeSeccion = rect.top >= -40 && rect.top <= 90;
+
+        if (estaCercaDelInicioDeSeccion) {
+            topBar.classList.remove('barra-delgada');
+        } else if (rect.top < -90 && scrollActual > ultimoScrollY) {
+            topBar.classList.add('barra-delgada');
+        }
+
+        ultimoScrollY = scrollActual;
+    }
+
+    // ================= PRELOADER CON RESPALDO SEGURO =================
+    setTimeout(liberarPreloader, 2400);
+    window.addEventListener('load', () => {
+        setTimeout(liberarPreloader, 1800);
+    });
 
     // ================= ANIMACIÓN DE DIGITACIÓN (TYPING) =================
     function escribirElemento(el, delayExtra = 0) {
-        if (!el || el.dataset.typingIniciado === 'true') return;
-        el.dataset.typingIniciado = 'true';
-
-        const textoCompleto = el.getAttribute('data-texto') || '';
-        const delayCSS = (parseFloat(getComputedStyle(el).animationDelay) || 0) * 1000;
-        const delayTotal = delayCSS + delayExtra;
-
-        setTimeout(() => {
-            let i = 0;
-            el.style.opacity = '1';
-            el.textContent = '';
-
-            function escribir() {
-                if (i < textoCompleto.length) {
-                    el.textContent += textoCompleto.charAt(i);
-                    i++;
-                    setTimeout(escribir, 55);
-                }
+        return new Promise((resolve) => {
+            if (!el) {
+                resolve();
+                return;
             }
-            escribir();
-        }, delayTotal);
+            if (el.dataset.typingCompletado === 'true') {
+                resolve();
+                return;
+            }
+            if (el.dataset.typingIniciado === 'true') {
+                const check = setInterval(() => {
+                    if (el.dataset.typingCompletado === 'true') {
+                        clearInterval(check);
+                        resolve();
+                    }
+                }, 80);
+                return;
+            }
+
+            el.dataset.typingIniciado = 'true';
+            const textoCompleto = el.getAttribute('data-texto') || '';
+            const delayCSS = (parseFloat(getComputedStyle(el).animationDelay) || 0) * 1000;
+            const delayTotal = delayCSS + delayExtra;
+
+            setTimeout(() => {
+                let i = 0;
+                el.style.opacity = '1';
+                el.textContent = '';
+
+                function escribir() {
+                    if (i < textoCompleto.length) {
+                        el.textContent += textoCompleto.charAt(i);
+                        i++;
+                        setTimeout(escribir, 55);
+                    } else {
+                        el.dataset.typingCompletado = 'true';
+                        resolve();
+                    }
+                }
+                escribir();
+            }, delayTotal);
+        });
     }
 
     function iniciarDigitacionInicial() {
@@ -164,13 +371,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ================= CONTADOR REGRESIVO Y EXPLOSIÓN DE CORAZONES =================
     function iniciarContadorRegresivo() {
-        // Fecha de la boda: 13 de Diciembre de 2026 a las 9:00 AM
         const fechaBoda = new Date("December 13, 2026 09:00:00").getTime();
 
         const spanDias = document.getElementById('dias');
         const spanHoras = document.getElementById('horas');
         const spanMinutos = document.getElementById('minutos');
         const spanSegundos = document.getElementById('segundos');
+
+        if (!spanDias || !spanHoras || !spanMinutos || !spanSegundos) return;
 
         function actualizarReloj() {
             const ahora = new Date().getTime();
@@ -224,81 +432,159 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // ================= FUEGOS ARTIFICIALES EN OLEADAS (PANTALLA 5) =================
-    let intervalosFuegos = [];
-    let timeoutsFuegos = [];
+    // ================= FUEGOS ARTIFICIALES FLUIDOS (CANVAS + RAF) =================
+    const lienzoFuegos = document.getElementById('fuegos-artificiales-canvas');
+    const ctxFuegos = lienzoFuegos && lienzoFuegos.getContext ? lienzoFuegos.getContext('2d') : null;
 
-    function crearExplosionEnPunto(contenedor, xPorcentaje, yPorcentaje, cantidad = 34) {
-        if (!contenedor || !document.body.contains(contenedor)) return;
+    let particulasFuego = [];
+    let rafFuegosId = null;
+    let intervaloOleadasFuegos = null;
+    let timeoutsOleadasFuegos = [];
+    let fuegosActivos = false;
 
-        const coloresFuego = ['#FFD700', '#FF6B81', '#87CEEB', '#FFFFFF', '#DDA7A5', '#CBE8BA', '#FFC857'];
-        const colorPrincipal = coloresFuego[Math.floor(Math.random() * coloresFuego.length)];
-        const colorSecundario = coloresFuego[Math.floor(Math.random() * coloresFuego.length)];
-
-        for (let i = 0; i < cantidad; i++) {
-            const particula = document.createElement('div');
-            particula.classList.add('particula-fuego');
-
-            const color = i % 4 === 0 ? colorSecundario : colorPrincipal;
-            const angulo = (Math.PI * 2 * i) / cantidad + (Math.random() - 0.5) * 0.25;
-            const distancia = Math.random() * 170 + 65;
-            const fx = Math.cos(angulo) * distancia;
-            const fy = Math.sin(angulo) * distancia;
-            const tamano = (Math.random() * 4 + 4).toFixed(1) + 'px';
-            const duracion = (Math.random() * 0.45 + 1.1).toFixed(2) + 's';
-            const gravedad = (Math.random() * 35 + 30).toFixed(0) + 'px';
-
-            particula.style.left = `${xPorcentaje}%`;
-            particula.style.top = `${yPorcentaje}%`;
-            particula.style.backgroundColor = color;
-            particula.style.boxShadow = `0 0 10px 2px ${color}`;
-            particula.style.setProperty('--fx', `${fx}px`);
-            particula.style.setProperty('--fy', `${fy}px`);
-            particula.style.setProperty('--tamano', tamano);
-            particula.style.setProperty('--duracion', duracion);
-            particula.style.setProperty('--gravedad', gravedad);
-
-            contenedor.appendChild(particula);
-
-            const tLimpieza = setTimeout(() => particula.remove(), 1700);
-            timeoutsFuegos.push(tLimpieza);
+    function ajustarTamanoLienzoFuegos() {
+        if (!lienzoFuegos) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        lienzoFuegos.width = window.innerWidth * dpr;
+        lienzoFuegos.height = window.innerHeight * dpr;
+        if (ctxFuegos) {
+            ctxFuegos.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
     }
 
-    function lanzarOleadaFuegos() {
-        const contenedor = document.getElementById('fuegos-artificiales-container');
-        if (!contenedor) return;
+    ajustarTamanoLienzoFuegos();
+    window.addEventListener('resize', ajustarTamanoLienzoFuegos, { passive: true });
 
-        const puntosOleada = [
-            { x: 50, y: 34, delay: 0, particulas: 38 },
-            { x: 24 + Math.random() * 12, y: 28 + Math.random() * 16, delay: 320, particulas: 30 },
-            { x: 64 + Math.random() * 12, y: 28 + Math.random() * 16, delay: 640, particulas: 30 }
+    function crearRafagaFuegos(xRatio, yRatio, cantidad = 42) {
+        if (!fuegosActivos) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const origenX = w * xRatio;
+        const origenY = h * yRatio;
+
+        const paletas = ['#FFD700', '#FF6B81', '#87CEEB', '#FFF3B0', '#DDA7A5', '#CBE8BA'];
+        const colorA = paletas[Math.floor(Math.random() * paletas.length)];
+        const colorB = paletas[Math.floor(Math.random() * paletas.length)];
+
+        for (let i = 0; i < cantidad; i++) {
+            const angulo = (Math.PI * 2 * i) / cantidad + (Math.random() - 0.5) * 0.22;
+            const velocidad = Math.random() * 4.2 + 1.8;
+            particulasFuego.push({
+                x: origenX,
+                y: origenY,
+                vx: Math.cos(angulo) * velocidad,
+                vy: Math.sin(angulo) * velocidad - 0.6,
+                radio: Math.random() * 2.4 + 1.8,
+                color: i % 3 === 0 ? colorB : colorA,
+                alpha: 1,
+                decay: Math.random() * 0.013 + 0.011,
+                estela: []
+            });
+        }
+    }
+
+    function lanzarOleadaFuegosCanvas() {
+        if (!fuegosActivos) return;
+
+        const oleada = [
+            { x: 0.5, y: 0.34, delay: 0, count: 46 },
+            { x: 0.24 + Math.random() * 0.1, y: 0.28 + Math.random() * 0.14, delay: 340, count: 34 },
+            { x: 0.66 + Math.random() * 0.1, y: 0.28 + Math.random() * 0.14, delay: 680, count: 34 }
         ];
 
-        puntosOleada.forEach(punto => {
-            const t = setTimeout(() => {
-                crearExplosionEnPunto(contenedor, punto.x, punto.y, punto.particulas);
-            }, punto.delay);
-            timeoutsFuegos.push(t);
+        oleada.forEach(item => {
+            const id = setTimeout(() => {
+                if (fuegosActivos) {
+                    crearRafagaFuegos(item.x, item.y, item.count);
+                }
+            }, item.delay);
+            timeoutsOleadasFuegos.push(id);
         });
     }
 
-    function dispararFuegosArtificiales() {
+    function animarFuegosCanvas() {
+        if (!ctxFuegos || !lienzoFuegos) return;
+
+        ctxFuegos.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        for (let i = particulasFuego.length - 1; i >= 0; i--) {
+            const p = particulasFuego[i];
+            p.estela.push({ x: p.x, y: p.y, alpha: p.alpha });
+            if (p.estela.length > 6) p.estela.shift();
+
+            p.vx *= 0.982;
+            p.vy = p.vy * 0.982 + 0.048;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+                particulasFuego.splice(i, 1);
+                continue;
+            }
+
+            for (let j = 0; j < p.estela.length; j++) {
+                const trazo = p.estela[j];
+                const factor = (j + 1) / p.estela.length;
+                ctxFuegos.save();
+                ctxFuegos.globalAlpha = Math.max(0, trazo.alpha * factor * 0.45);
+                ctxFuegos.fillStyle = p.color;
+                ctxFuegos.beginPath();
+                ctxFuegos.arc(trazo.x, trazo.y, p.radio * factor * 0.85, 0, Math.PI * 2);
+                ctxFuegos.fill();
+                ctxFuegos.restore();
+            }
+
+            ctxFuegos.save();
+            ctxFuegos.globalAlpha = Math.max(0, p.alpha);
+            ctxFuegos.fillStyle = p.color;
+            ctxFuegos.shadowColor = p.color;
+            ctxFuegos.shadowBlur = 12;
+            ctxFuegos.beginPath();
+            ctxFuegos.arc(p.x, p.y, p.radio, 0, Math.PI * 2);
+            ctxFuegos.fill();
+            ctxFuegos.restore();
+        }
+
+        if (fuegosActivos || particulasFuego.length > 0) {
+            rafFuegosId = requestAnimationFrame(animarFuegosCanvas);
+        } else {
+            rafFuegosId = null;
+        }
+    }
+
+    function iniciarFuegosTrasTextoFinal(seccion) {
         detenerFuegosArtificiales();
-        lanzarOleadaFuegos();
-        const intervaloPrincipal = setInterval(lanzarOleadaFuegos, 2200);
-        intervalosFuegos.push(intervaloPrincipal);
+        fuegosActivos = true;
+        if (lienzoFuegos) lienzoFuegos.classList.add('activo');
+
+        const textos = Array.from(seccion.querySelectorAll('.efecto-digitacion'));
+        Promise.all(textos.map(el => escribirElemento(el))).then(() => {
+            if (!fuegosActivos) return;
+            lanzarOleadaFuegosCanvas();
+            intervaloOleadasFuegos = setInterval(lanzarOleadaFuegosCanvas, 2300);
+            if (!rafFuegosId) {
+                rafFuegosId = requestAnimationFrame(animarFuegosCanvas);
+            }
+        });
     }
 
     function detenerFuegosArtificiales() {
-        intervalosFuegos.forEach(id => clearInterval(id));
-        timeoutsFuegos.forEach(id => clearTimeout(id));
-        intervalosFuegos = [];
-        timeoutsFuegos = [];
-
-        const contenedor = document.getElementById('fuegos-artificiales-container');
-        if (contenedor) {
-            contenedor.innerHTML = '';
+        fuegosActivos = false;
+        if (lienzoFuegos) lienzoFuegos.classList.remove('activo');
+        if (intervaloOleadasFuegos) {
+            clearInterval(intervaloOleadasFuegos);
+            intervaloOleadasFuegos = null;
+        }
+        timeoutsOleadasFuegos.forEach(id => clearTimeout(id));
+        timeoutsOleadasFuegos = [];
+        particulasFuego = [];
+        if (ctxFuegos) {
+            ctxFuegos.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+        if (rafFuegosId) {
+            cancelAnimationFrame(rafFuegosId);
+            rafFuegosId = null;
         }
     }
 
@@ -309,6 +595,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const lightboxVisor = document.getElementById('lightbox-visor');
         const lightboxDesc = document.getElementById('lightbox-descripcion');
         const lightboxCerrar = document.getElementById('lightbox-cerrar');
+
+        if (!lightbox || !lightboxVisor || !lightboxDesc || !lightboxCerrar) return;
 
         document.querySelectorAll('.tarjeta-3d video').forEach(vid => {
             vid.muted = true;
@@ -322,8 +610,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 lightboxVisor.innerHTML = '';
 
-                const videoOriginal = multimediaDiv.querySelector('video');
-                const bgImage = multimediaDiv.style.backgroundImage;
+                const videoOriginal = multimediaDiv ? multimediaDiv.querySelector('video') : null;
+                const bgImage = multimediaDiv ? multimediaDiv.style.backgroundImage : '';
 
                 if (videoOriginal) {
                     const videoModal = document.createElement('video');
@@ -338,12 +626,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     const imgEl = document.createElement('img');
                     imgEl.src = urlImg;
                     lightboxVisor.appendChild(imgEl);
-                } else {
+                } else if (multimediaDiv) {
                     const clone = multimediaDiv.cloneNode(true);
                     lightboxVisor.appendChild(clone);
                 }
 
-                lightboxDesc.textContent = descripcion;
+                lightboxDesc.textContent = descripcion || '';
                 lightbox.classList.add('lightbox-activo');
             });
         });
@@ -401,6 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function iniciarLuceros() {
+        crearLucero();
         setInterval(crearLucero, 800);
     }
 
@@ -448,60 +737,83 @@ document.addEventListener("DOMContentLoaded", () => {
         setInterval(crearMariposa, 2500);
     }
 
+    let tickingScroll = false;
+    window.addEventListener('scroll', () => {
+        if (!tickingScroll) {
+            requestAnimationFrame(() => {
+                actualizarFondoConScroll();
+                actualizarGrosorBarraPorSeccion();
+                tickingScroll = false;
+            });
+            tickingScroll = true;
+        }
+    }, { passive: true });
+
     // ================= CONTROL DE SECCIONES, COLOR Y FADE =================
-    const observer = new IntersectionObserver((entradas) => {
-        entradas.forEach(entrada => {
-            const contenidoCentro = entrada.target.querySelector('.contenido-centro');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entradas) => {
+            entradas.forEach(entrada => {
+                const contenidoCentro = entrada.target.querySelector('.contenido-centro');
 
-            if (entrada.isIntersecting) {
-                if (contenidoCentro) {
-                    contenidoCentro.classList.remove('salida-fade');
-                    contenidoCentro.classList.add('activo-fade');
-                }
+                if (entrada.isIntersecting) {
+                    if (topBar) topBar.classList.remove('barra-delgada');
 
-                if (entrada.target.id === 'pantalla-3') {
-                    dispararExplosionCorazones();
-                }
+                    if (contenidoCentro) {
+                        contenidoCentro.classList.remove('salida-fade');
+                        contenidoCentro.classList.add('activo-fade');
+                    }
 
-                if (entrada.target.id === 'pantalla-5') {
-                    entrada.target.querySelectorAll('.efecto-digitacion').forEach(el => escribirElemento(el));
-                    dispararFuegosArtificiales();
+                    if (entrada.target.id === 'pantalla-3') {
+                        dispararExplosionCorazones();
+                    }
+
+                    if (entrada.target.id === 'pantalla-5') {
+                        iniciarFuegosTrasTextoFinal(entrada.target);
+                    } else {
+                        detenerFuegosArtificiales();
+                    }
+
+                    const esOscuro = cuerpo.classList.contains('tema-oscuro');
+                    const colorDinamico = entrada.target.getAttribute(esOscuro ? 'data-color-noche' : 'data-color-dia');
+                    if (colorDinamico && topBar) {
+                        topBar.style.backgroundColor = colorDinamico;
+                    }
+
+                    const index = Array.from(secciones).indexOf(entrada.target);
+                    indicadores.forEach((ind, idx) => {
+                        ind.classList.toggle('activo', idx === index);
+                    });
+
+                    if (contenedorMariposas) {
+                        contenedorMariposas.style.opacity = entrada.target.id === 'pantalla-1' ? '1' : '0';
+                    }
+
                 } else {
-                    detenerFuegosArtificiales();
+                    if (contenidoCentro) {
+                        contenidoCentro.classList.remove('activo-fade');
+                        contenidoCentro.classList.add('salida-fade');
+                    }
+                    if (entrada.target.id === 'pantalla-5') {
+                        detenerFuegosArtificiales();
+                    }
                 }
+            });
+        }, { threshold: 0.35 });
 
-                const esOscuro = cuerpo.classList.contains('tema-oscuro');
-                const colorDinamico = entrada.target.getAttribute(esOscuro ? 'data-color-noche' : 'data-color-dia');
-                if (colorDinamico && topBar) {
-                    topBar.style.backgroundColor = colorDinamico;
-                }
-
-                const index = Array.from(secciones).indexOf(entrada.target);
-                indicadores.forEach((ind, idx) => {
-                    ind.classList.toggle('activo', idx === index);
-                });
-
-                if (contenedorMariposas) {
-                    contenedorMariposas.style.opacity = entrada.target.id === 'pantalla-1' ? '1' : '0';
-                }
-
-            } else {
-                if (contenidoCentro) {
-                    contenidoCentro.classList.remove('activo-fade');
-                    contenidoCentro.classList.add('salida-fade');
-                }
-                if (entrada.target.id === 'pantalla-5') {
-                    detenerFuegosArtificiales();
-                }
+        secciones.forEach(seccion => {
+            const contenidoCentro = seccion.querySelector('.contenido-centro');
+            if (contenidoCentro) contenidoCentro.classList.add('seccion-animada');
+            observer.observe(seccion);
+        });
+    } else {
+        secciones.forEach(seccion => {
+            const contenidoCentro = seccion.querySelector('.contenido-centro');
+            if (contenidoCentro) {
+                contenidoCentro.classList.remove('seccion-animada');
+                contenidoCentro.style.opacity = '1';
             }
         });
-    }, { threshold: 0.4 });
-
-    secciones.forEach(seccion => {
-        const contenidoCentro = seccion.querySelector('.contenido-centro');
-        if (contenidoCentro) contenidoCentro.classList.add('seccion-animada');
-        observer.observe(seccion);
-    });
+    }
 
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
@@ -512,7 +824,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const rect = pantalla5.getBoundingClientRect();
                 const estaVisible = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.2;
                 if (estaVisible) {
-                    dispararFuegosArtificiales();
+                    iniciarFuegosTrasTextoFinal(pantalla5);
                 }
             }
         }
